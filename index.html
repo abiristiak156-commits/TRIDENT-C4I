@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRIDENT-C4I | Naval Fleet & Underwater C2 Dashboard</title>
+<style>
+  body { background:#040d1a; color:#e0f2fe; font-family:Consolas,monospace; padding:20px; margin:0; }
+  header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #0c4a6e; padding-bottom:14px; margin-bottom:20px; flex-wrap:wrap; gap:10px; }
+  h1 { color:#0ea5e9; font-size:1.45rem; margin:0; }
+  .credits { color:#34d399; font-size:0.85rem; text-align:right; }
+  .grid { display:grid; grid-template-columns:1.3fr 1fr; gap:18px; }
+  @media(max-width:850px){ .grid{ grid-template-columns:1fr; } }
+  .card { background:#08182e; border:1px solid #0c4a6e; border-radius:8px; padding:16px; }
+  canvas { width:100%; height:350px; background:#020813; border:1px solid #0c4a6e; border-radius:6px; display:block; }
+  button { background:#0ea5e9; color:#020813; border:none; padding:10px 14px; font-weight:bold; border-radius:5px; cursor:pointer; margin:12px 8px 0 0; }
+  button.piracy { background:#f43f5e; color:#fff; }
+  .box { background:#051122; border-left:4px solid #0ea5e9; padding:12px; margin-bottom:12px; font-size:0.88rem; line-height:1.5; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>TRIDENT-C4I // MARITIME & UNDERWATER C2</h1>
+    <small style="color:#7dd3fc;">Bay of Bengal SONAR, Acoustic Modem, Anti-Piracy Radar & Naval SAR</small>
+  </div>
+  <div class="credits">
+    <strong>Istiak Abir & Nusrat Jahan Orin</strong><br>
+    <small style="color:#94a3b8;">Department of ICE, BAUET</small>
+  </div>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <canvas id="navalCanvas" width="560" height="350"></canvas>
+    <button onclick="runNavalSim('SUB')">Detect Subsurface UUV</button>
+    <button class="piracy" onclick="runNavalSim('PIRACY')">Simulate Dark Vessel & SAR</button>
+  </div>
+  <div class="card">
+    <div class="box" id="m2"><strong>MODULE 2 (AQUA-SONAR AI):</strong> Hydrophone array listening (1532.4 m/s)...</div>
+    <div class="box" id="m4" style="border-color:#34d399;"><strong>MODULE 4 (ABYSS-NET MODEM):</strong> Acoustic Uplink Standby (15 kHz)</div>
+    <div class="box" id="m3" style="border-color:#f43f5e;"><strong>MODULE 3 (OCEAN-SHIELD RADAR):</strong> Bay of Bengal EEZ Sector Clear</div>
+    <div class="box" id="m9" style="border-color:#fbbf24;"><strong>MODULE 9 (SEA-HAWK SAR):</strong> Naval Fleet on Active Patrol</div>
+  </div>
+</div>
+
+<script>
+const c = document.getElementById('navalCanvas'), ctx = c.getContext('2d');
+
+function drawOcean(mode){
+  ctx.clearRect(0,0,560,350);
+  ctx.strokeStyle='#0a2540';
+  ctx.lineWidth=1;
+  for(let r=50;r<=250;r+=50){ ctx.beginPath(); ctx.arc(280,175,r,0,Math.PI*2); ctx.stroke(); }
+
+  // Frigate HQ
+  ctx.fillStyle='#0ea5e9'; ctx.fillRect(272,167,16,16);
+  ctx.fillStyle='#e0f2fe'; ctx.fillText('BNS FRIGATE HQ',235,156);
+
+  // Patrol Boat
+  ctx.fillStyle='#34d399'; ctx.beginPath(); ctx.arc(110,260,7,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#e0f2fe'; ctx.fillText('PATROL BOAT-02',65,280);
+
+  if(mode==='SUB'){
+    ctx.fillStyle='#f59e0b'; ctx.beginPath(); ctx.arc(410,110,8,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fbbf24'; ctx.fillText('SUBSURFACE UUV (14.2 kts)',345,95);
+    ctx.strokeStyle='#34d399'; ctx.lineWidth=2; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(280,175); ctx.lineTo(410,110); ctx.stroke(); ctx.setLineDash([]);
+  } else if(mode==='PIRACY'){
+    ctx.fillStyle='#f43f5e'; ctx.beginPath(); ctx.arc(160,90,9,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fda4af'; ctx.fillText('DARK VESSEL (AIS OFF)',105,74);
+    ctx.strokeStyle='#fbbf24'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(110,260); ctx.lineTo(160,90); ctx.stroke();
+  }
+}
+
+function runNavalSim(mode){
+  drawOcean(mode);
+  if(mode==='SUB'){
+    document.getElementById('m2').innerHTML = `<strong>MODULE 2 (AQUA-SONAR AI):</strong> <span style="color:#fbbf24;">UUV DETECTED!</span> Depth: 120m | Doppler Speed: 14.2 knots`;
+    document.getElementById('m4').innerHTML = `<strong>MODULE 4 (ABYSS-NET MODEM):</strong> Acoustic Telemetry Verified (15 kHz, SNR: 24.6 dB)`;
+  } else {
+    document.getElementById('m3').innerHTML = `<strong>MODULE 3 (OCEAN-SHIELD RADAR):</strong> <span style="color:#f43f5e;">INTRUSION ALERT!</span> Unidentified vessel at 24.5 kts (AIS Disabled)`;
+    document.getElementById('m9').innerHTML = `<strong>MODULE 9 (SEA-HAWK SAR):</strong> Dispatched <strong>PATROL BOAT-02</strong> | Optimal Intercept ETA: <strong>11.4 mins</strong>`;
+  }
+}
+drawOcean(null);
+</script>
+</body>
+</html>
